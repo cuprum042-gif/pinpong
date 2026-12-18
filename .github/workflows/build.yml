@@ -1,4 +1,4 @@
-name: Build Windows EXE
+name: Build Game Releases
 
 on:
   workflow_dispatch:
@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  build-windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,5 +21,20 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Pinpong Windows EXE
+          name: Pinpong Releases
           files: dist/pinpong.exe
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pygame-ce pyinstaller
+      - run: pyinstaller --onefile --windowed --add-data "*.png:." --name pinpong-linux main.py
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Pinpong Releases
+          files: dist/pinpong-linux
