@@ -5,6 +5,9 @@ on:
   push:
     branches: [ main ]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -15,7 +18,8 @@ jobs:
           python-version: '3.12'
       - run: pip install pygame-ce pyinstaller
       - run: pyinstaller --onefile --windowed --add-data "*.png;." --name pinpong main.py
-      - uses: actions/upload-artifact@v4
+      - uses: softprops/action-gh-release@v2
         with:
-          name: pinpong-windows-exe
-          path: dist/pinpong.exe
+          tag_name: latest
+          name: Pinpong Windows EXE
+          files: dist/pinpong.exe
