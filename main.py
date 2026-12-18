@@ -1,4 +1,10 @@
+import os
+import sys
 import pygame
+
+def res(name):
+    base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+    return os.path.join(base, name)
 
 pygame.init()
 
@@ -9,13 +15,13 @@ screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("pinpong")
 clock = pygame.time.Clock()
 
-bg = pygame.image.load("fon.png").convert()
+bg = pygame.image.load(res("fon.png")).convert()
 bg = pygame.transform.smoothscale(bg, (WIDTH, HEIGHT))
 
 class Player(pygame.sprite.Sprite):
     def __init__(self, x, y, width, height, img_path, speed=5):
         super().__init__()
-        raw_img = pygame.image.load(img_path).convert_alpha()
+        raw_img = pygame.image.load(res(img_path)).convert_alpha()
         self.image = pygame.transform.smoothscale(raw_img, (width, height))
         self.rect = self.image.get_rect(topleft=(x, y))
         self.speed = speed
@@ -40,8 +46,8 @@ class Ball(pygame.sprite.Sprite):
         self.r = radius
         size = (radius * 2, radius * 2)
 
-        red_raw = pygame.image.load("ball_red.png").convert_alpha()
-        blue_raw = pygame.image.load("ball_blue.png").convert_alpha()
+        red_raw = pygame.image.load(res("ball_red.png")).convert_alpha()
+        blue_raw = pygame.image.load(res("ball_blue.png")).convert_alpha()
         self.img_red = pygame.transform.smoothscale(red_raw, size)
         self.img_blue = pygame.transform.smoothscale(blue_raw, size)
 
