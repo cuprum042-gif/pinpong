@@ -25,20 +25,14 @@ class Player(pygame.sprite.Sprite):
         self.image = pygame.transform.smoothscale(raw_img, (width, height))
         self.rect = self.image.get_rect(topleft=(x, y))
         self.speed = speed
+        self.dy = 0
 
-    def update_l(self):
-        keys = pygame.key.get_pressed()
-        if keys[pygame.K_w] and self.rect.top > 0:
-            self.rect.y -= self.speed
-        if keys[pygame.K_s] and self.rect.bottom < HEIGHT:
-            self.rect.y += self.speed
-
-    def update_r(self):
-        keys = pygame.key.get_pressed()
-        if keys[pygame.K_UP] and self.rect.top > 0:
-            self.rect.y -= self.speed
-        if keys[pygame.K_DOWN] and self.rect.bottom < HEIGHT:
-            self.rect.y += self.speed
+    def update(self):
+        self.rect.y += self.dy
+        if self.rect.top < 0:
+            self.rect.top = 0
+        if self.rect.bottom > HEIGHT:
+            self.rect.bottom = HEIGHT
 
 class Ball(pygame.sprite.Sprite):
     def __init__(self, x, y, radius, speed_x=4, speed_y=4):
@@ -149,9 +143,23 @@ while run:
     for e in pygame.event.get():
         if e.type == pygame.QUIT:
             run = False
+        elif e.type == pygame.KEYDOWN:
+            if e.scancode == pygame.KSCAN_W:
+                player_1.dy = -player_1.speed
+            elif e.scancode == pygame.KSCAN_S:
+                player_1.dy = player_1.speed
+            elif e.scancode == pygame.KSCAN_UP:
+                player_2.dy = -player_2.speed
+            elif e.scancode == pygame.KSCAN_DOWN:
+                player_2.dy = player_2.speed
+        elif e.type == pygame.KEYUP:
+            if e.scancode in (pygame.KSCAN_W, pygame.KSCAN_S):
+                player_1.dy = 0
+            elif e.scancode in (pygame.KSCAN_UP, pygame.KSCAN_DOWN):
+                player_2.dy = 0
 
-    player_1.update_l()
-    player_2.update_r()
+    player_1.update()
+    player_2.update()
     ball.update(player_1, player_2)
 
     screen.blit(bg, (0, 0))
