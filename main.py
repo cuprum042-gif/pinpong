@@ -40,98 +40,67 @@ class Ball(pygame.sprite.Sprite):
         self.r = radius
         size = (radius * 2, radius * 2)
 
-        red_raw = pygame.image.load(res("ball_red.png")).convert_alpha()
-        blue_raw = pygame.image.load(res("ball_blue.png")).convert_alpha()
-        self.img_red = pygame.transform.smoothscale(red_raw, size)
-        self.img_blue = pygame.transform.smoothscale(blue_raw, size)
+        # Загрузка и масштабирование картинок
+        self.img_red = pygame.transform.smoothscale(pygame.image.load(res("ball_red.png")).convert_alpha(), size)
+        self.img_blue = pygame.transform.smoothscale(pygame.image.load(res("ball_blue.png")).convert_alpha(), size)
 
         self.image = self.img_red
         self.rect = self.image.get_rect(center=(x, y))
 
-        self.x = float(x)
-        self.y = float(y)
-        self.sx = speed_x
-        self.sy = speed_y
+        # Координаты и скорость
+        self.x, self.y = float(x), float(y)
+        self.sx, self.sy = speed_x, speed_y
 
         self.timer = pygame.time.get_ticks()
-        self.parabola = False
+        self.gravity = 0.0  # 0.0 — полет по прямой, > 0 — парабола
 
-        self.x0 = WIDTH // 2
-        self.y0 = 100
-        self.a = 0.002
-
-    def switch(self):
-        self.parabola = not self.parabola
-        if self.parabola:
+    def switch_mode(self):
+        # Переключаем гравитацию и цвет
+        if self.gravity == 0.0:
+            self.gravity = 0.25  # Включаем параболу (силу притяжения)
             self.image = self.img_blue
-            self.x0 = self.x
-            self.y0 = self.y
-            if self.y <= self.r + 5:
-                self.a = 0.002
-            elif self.y >= HEIGHT - self.r - 5:
-                self.a = -0.002
-            else:
-                self.a = 0.002 if self.y < HEIGHT // 2 else -0.002
         else:
+            self.gravity = 0.0   # Возвращаем прямой полет
             self.image = self.img_red
-            if self.y <= self.r + 5:
-                self.sy = 4
-            elif self.y >= HEIGHT - self.r - 5:
-                self.sy = -4
-            else:
-                self.sy = 4 if self.a > 0 else -4
+            self.sy = 4 if self.sy >= 0 else -4  # Выравниваем скорость
 
     def update(self, p1, p2):
+        # 1. Смена режима каждые 3 секунды
         now = pygame.time.get_ticks()
         if now - self.timer >= 3000:
-            self.switch()
+            self.switch_mode()
             self.timer = now
 
+        # 2. Движение (гравитация сама изогнёт траекторию в параболу)
+        self.sy += self.gravity
         self.x += self.sx
+        self.y += self.sy
 
-        if not self.parabola:
-            self.y += self.sy
-            if self.y - self.r <= 0:
-                self.y = float(self.r)
-                self.sy = abs(self.sy)
-            elif self.y + self.r >= HEIGHT:
-                self.y = float(HEIGHT - self.r)
-                self.sy = -abs(self.sy)
-        else:
-            self.y = self.a * ((self.x - self.x0) ** 2) + self.y0
-            if self.y - self.r <= 0:
-                self.y = float(self.r)
-                self.a = abs(self.a)
-                self.x0 = self.x
-                self.y0 = self.y
-            elif self.y + self.r >= HEIGHT:
-                self.y = float(HEIGHT - self.r)
-                self.a = -abs(self.a)
-                self.x0 = self.x
-                self.y0 = self.y
+        # 3. Отскок от потолка и пола (работает одинаково в обоих режимах)
+        if self.y - self.r <= 0:
+            self.y = float(self.r)
+            self.sy = abs(self.sy)
+        elif self.y + self.r >= HEIGHT:
+            self.y = float(HEIGHT - self.r)
+            self.sy = -abs(self.sy)
 
-        self.rect.centerx = int(self.x)
-        self.rect.centery = int(self.y)
+        self.rect.center = (int(self.x), int(self.y))
 
+        # 4. Отскок от ракеток
         if self.rect.colliderect(p1.rect) and self.sx < 0:
             self.sx = abs(self.sx)
-            if self.parabola:
-                self.x0 = self.x
-                self.y0 = self.y
-
         if self.rect.colliderect(p2.rect) and self.sx > 0:
             self.sx = -abs(self.sx)
-            if self.parabola:
-                self.x0 = self.x
-                self.y0 = self.y
 
+        # 5. Гол (сброс в центр)
         if self.rect.left <= 0 or self.rect.right >= WIDTH:
-            self.x = float(WIDTH // 2)
-            self.y = float(HEIGHT // 2)
+            self.x, self.y = float(WIDTH // 2), float(HEIGHT // 2)
             self.sx *= -1
-            self.parabola = False
+            self.sy = 4
+            self.gravity = 0.0
             self.image = self.img_red
-            self.timer = pygame.time.get_ticks()
+            self.timer = now
+
 
 player_1 = Player(30, 200, 30, 200, "platform.png")
 player_2 = Player(740, 200, 30, 200, "platform.png")
