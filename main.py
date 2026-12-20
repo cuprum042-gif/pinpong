@@ -40,29 +40,29 @@ class Ball(pygame.sprite.Sprite):
         self.r = radius
         size = (radius * 2, radius * 2)
 
-        # Загрузка и масштабирование картинок
+        
         self.img_red = pygame.transform.smoothscale(pygame.image.load(res("ball_red.png")).convert_alpha(), size)
         self.img_blue = pygame.transform.smoothscale(pygame.image.load(res("ball_blue.png")).convert_alpha(), size)
 
         self.image = self.img_red
         self.rect = self.image.get_rect(center=(x, y))
 
-        # Координаты и скорость
+       
         self.x, self.y = float(x), float(y)
         self.sx, self.sy = speed_x, speed_y
 
         self.timer = pygame.time.get_ticks()
-        self.gravity = 0.0  # 0.0 — полет по прямой, > 0 — парабола
+        self.gravity = 0.0 
 
     def switch_mode(self):
-        # Переключаем гравитацию и цвет
+      
         if self.gravity == 0.0:
-            self.gravity = 0.25  # Включаем параболу (силу притяжения)
+            self.gravity = 0.25  
             self.image = self.img_blue
         else:
-            self.gravity = 0.0   # Возвращаем прямой полет
+            self.gravity = 0.0  
             self.image = self.img_red
-            self.sy = 4 if self.sy >= 0 else -4  # Выравниваем скорость
+            self.sy = 4 if self.sy >= 0 else -4  
 
     def update(self, p1, p2):
         # 1. Смена режима каждые 3 секунды
@@ -71,12 +71,12 @@ class Ball(pygame.sprite.Sprite):
             self.switch_mode()
             self.timer = now
 
-        # 2. Движение (гравитация сама изогнёт траекторию в параболу)
+      
         self.sy += self.gravity
         self.x += self.sx
         self.y += self.sy
 
-        # 3. Отскок от потолка и пола (работает одинаково в обоих режимах)
+    
         if self.y - self.r <= 0:
             self.y = float(self.r)
             self.sy = abs(self.sy)
@@ -113,19 +113,20 @@ while run:
         if e.type == pygame.QUIT:
             run = False
         elif e.type == pygame.KEYDOWN:
-            if e.scancode == pygame.KSCAN_W:
+            if e.key == pygame.K_w:
                 player_1.dy = -player_1.speed
-            elif e.scancode == pygame.KSCAN_S:
+            elif e.key == pygame.K_s:
                 player_1.dy = player_1.speed
-            elif e.scancode == pygame.KSCAN_UP:
+            elif e.key == pygame.K_UP:
                 player_2.dy = -player_2.speed
-            elif e.scancode == pygame.KSCAN_DOWN:
+            elif e.key == pygame.K_DOWN:
                 player_2.dy = player_2.speed
         elif e.type == pygame.KEYUP:
-            if e.scancode in (pygame.KSCAN_W, pygame.KSCAN_S):
+            if e.key in (pygame.K_w, pygame.K_s):
                 player_1.dy = 0
-            elif e.scancode in (pygame.KSCAN_UP, pygame.KSCAN_DOWN):
+            elif e.key in (pygame.K_UP, pygame.K_DOWN):
                 player_2.dy = 0
+
 
     player_1.update()
     player_2.update()
